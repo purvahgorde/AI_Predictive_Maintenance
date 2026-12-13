@@ -3,7 +3,38 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import joblib
+from pathlib import Path
 
+# =====================================================
+# PROJECT FILE PATHS
+# =====================================================
+
+# Folder containing this app.py file
+BASE_DIR = Path(__file__).resolve().parent
+
+# Also check the parent folder because the GitHub repository
+# currently contains an inner AI_Predictive_Maintenance folder.
+SEARCH_DIRS = [BASE_DIR, BASE_DIR.parent]
+
+
+def find_project_file(relative_path):
+    """
+    Find a project file relative to app.py or its parent folder.
+    This supports both local execution and the current GitHub
+    nested-folder structure.
+    """
+    for folder in SEARCH_DIRS:
+        candidate = folder / relative_path
+        if candidate.is_file():
+            return candidate
+
+    # Return the expected location so the error message is useful.
+    return BASE_DIR / relative_path
+
+
+DATA_PATH = find_project_file("predictive_maintenance_correct.csv")
+MODEL_PATH = find_project_file("models/random_forest_model.pkl")
+SCALER_PATH = find_project_file("models/scaler.pkl")
 
 # =====================================================
 # 1. PAGE CONFIGURATION
@@ -134,7 +165,14 @@ div[data-testid="stMetric"] {
 @st.cache_data
 def load_data():
 
-    df = pd.read_csv("predictive_maintenance_correct.csv")
+    if not DATA_PATH.is_file():
+        raise FileNotFoundError(
+            "Dataset file was not found. Expected file: "
+            f"{DATA_PATH}. Make sure predictive_maintenance_correct.csv "
+            "is committed to GitHub in the project folder."
+        )
+
+    df = pd.read_csv(DATA_PATH)
 
     return df
 
@@ -142,8 +180,22 @@ def load_data():
 @st.cache_resource
 def load_model():
 
-    model = joblib.load("models/random_forest_model.pkl")
-    scaler = joblib.load("models/scaler.pkl")
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            "Random Forest model file was not found. Expected file: "
+            f"{MODEL_PATH}. Make sure models/random_forest_model.pkl "
+            "is committed to GitHub."
+        )
+
+    if not SCALER_PATH.is_file():
+        raise FileNotFoundError(
+            "Scaler file was not found. Expected file: "
+            f"{SCALER_PATH}. Make sure models/scaler.pkl "
+            "is committed to GitHub."
+        )
+
+    model = joblib.load(MODEL_PATH)
+    scaler = joblib.load(SCALER_PATH)
 
     return model, scaler
 
