@@ -1,5 +1,8 @@
 streamlit==1.66.1
 pandas
+numpy
 matplotlib
+seaborn
 joblib
-scikit-learn
+scikit-learn==1.9.1
+imbalanced-learn
